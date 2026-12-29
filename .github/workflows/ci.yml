@@ -6,15 +6,19 @@ on:
     branches: [ main ]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Check files
+        shell: bash
         run: |
           ls -la
           cat index.html
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-files
+          name: app-files-${{ matrix.os }}
           path: index.html
