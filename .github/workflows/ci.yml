@@ -1,9 +1,11 @@
 name: CI
+
 on:
-  pull_request:
-    branches: [ main ]
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
 jobs:
   build:
     strategy:
@@ -11,14 +13,34 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Check files
-        shell: bash
-        run: |
-          ls -la
-          cat index.html
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Show files
+        run: ls
+
+      - name: Show app content
+        run: cat index.html
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-files-${{ matrix.os }}
           path: index.html
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy app
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+        run: |
+          if [ -z "$APP_SECRET" ]; then
+            echo "Secret missing"
+            exit 1
+          fi
+          echo "Deploying to production..."
+          echo "Secret received, length: ${#APP_SECRET}"
